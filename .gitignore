@@ -1,0 +1,10 @@
+node_modules/
+.env
+config.json
+ArtCache/
+*.log
+npm-debug.log*
+.DS_Store
+dist/
+build/
+out/

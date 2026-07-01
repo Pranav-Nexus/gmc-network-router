@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GMC Network Widget</title>
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <div class="widget-wrapper">
+    <!-- Floating Window Controls (fade in on hover) -->
+    <div class="window-controls floating">
+      <button id="btn-close" title="Hide to Tray">&times;</button>
+    </div>
+
+    <!-- Main Widget Content Container -->
+    <main class="widget-container">
+      
+      <!-- Page 1: Active Media Cards -->
+      <section id="page-media" class="page active">
+        <div id="no-streams" class="empty-state">
+          <div class="cast-glow-icon"></div>
+          <p>No active casting streams detected</p>
+          <span class="sub-text">Casting to Nest speakers, Chromecast, or Cast Groups will show controls here.</span>
+        </div>
+        <div class="carousel-viewport no-drag">
+          <div id="streams-container" class="streams-track">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+        <div id="carousel-dots" class="carousel-dots no-drag"></div>
+      </section>
+
+      <!-- Page 2: Active Speaker Manager (Mixer) -->
+      <section id="page-mixer" class="page">
+        <div class="mixer-card">
+          <header class="mixer-header no-drag">
+            <button id="btn-back-to-media" class="back-button no-drag">
+              <span class="back-arrow">&larr;</span> Active Speaker Manager
+            </button>
+          </header>
+          <div id="mixer-container" class="mixer-list">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+  
+  <script src="renderer.js"></script>
+</body>
+</html>

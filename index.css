@@ -1,0 +1,911 @@
+/* Import premium Google Font */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  
+  /* Glassmorphic palette */
+  --bg-widget: rgba(22, 22, 30, 0.62);
+  --border-light: rgba(255, 255, 255, 0.08);
+  --border-glow: rgba(255, 255, 255, 0.12);
+  
+  --text-primary: #f0f0f0;
+  --text-secondary: rgba(255, 255, 255, 0.55);
+  --text-muted: rgba(255, 255, 255, 0.32);
+  
+  --accent-purple: hsl(270, 80%, 62%);
+  --accent-blue: hsl(210, 85%, 58%);
+  --accent-gradient: linear-gradient(135deg, hsl(270, 80%, 62%) 0%, hsl(210, 85%, 58%) 100%);
+  
+  --theme-accent-start: hsl(270, 80%, 62%);
+  --theme-accent-end: hsl(210, 85%, 58%);
+  --ease-smooth: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.005) !important; /* Slightly opaque to capture mouse resize clicks */
+  font-family: var(--font-family);
+  overflow: hidden;
+  color: var(--text-primary);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  -webkit-app-region: no-drag;
+  padding: 8px;
+}
+
+/* ─── Widget Card ─── */
+.widget-wrapper {
+  flex-grow: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.card-bg-art {
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  right: -20px;
+  bottom: -20px;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(40px) saturate(220%);
+  opacity: 0.35;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Ensure card children sit on top of background art */
+.stream-card > *:not(.card-bg-art) {
+  position: relative;
+  z-index: 1;
+}
+
+/* No-drag for interactive elements */
+.no-drag,
+button,
+input[type="range"],
+.control-actions,
+.timeline-block,
+.window-controls,
+.back-button,
+.mixer-row,
+.volume-container,
+.card-volume-section,
+.card-bottom-bar,
+.device-badge.clickable {
+  -webkit-app-region: no-drag;
+}
+
+/* ─── Close Button ─── */
+.window-controls.floating {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+  opacity: 0;
+  transition: opacity 0.2s var(--ease-smooth);
+  display: flex;
+}
+
+body:hover .window-controls.floating {
+  opacity: 1;
+}
+
+.window-controls.floating button {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+  font-size: 13px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s var(--ease-smooth);
+  line-height: 1;
+}
+
+.window-controls.floating button:hover {
+  background: rgba(239, 68, 68, 0.8);
+  color: white;
+}
+
+/* ─── Pages ─── */
+.widget-container {
+  flex-grow: 1;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  transition: transform 0.35s var(--ease-smooth), opacity 0.25s ease;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#page-media {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#page-media.slide-out {
+  transform: translateX(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+#page-mixer {
+  transform: translateX(100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+#page-mixer.slide-in {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Scrollbar */
+.page::-webkit-scrollbar { width: 4px; }
+.page::-webkit-scrollbar-track { background: transparent; }
+.page::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.10); border-radius: 2px; }
+.page::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.20); }
+
+/* ─── Empty State ─── */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  padding: 20px;
+}
+
+.cast-glow-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--accent-gradient);
+  margin-bottom: 16px;
+  position: relative;
+  opacity: 0.6;
+  animation: pulse-glow 3s infinite alternate;
+}
+
+.cast-glow-icon::before {
+  content: '';
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  top: 12px;
+  left: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M1 18v3h3c0-1.66-1.34-3-3-3zm0-4v2c2.76 0 5 2.24 5 5h2c0-3.87-3.13-7-7-7zm0-4v2c4.97 0 9 4.03 9 9h2c0-6.08-4.93-11-11-11zm20-7H3c-1.1 0-2 .9-2 2v3h2V5h18v14h-7v2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z'/%3E%3C/svg%3E") no-repeat center;
+}
+
+.empty-state p {
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 5px;
+}
+
+.empty-state .sub-text {
+  font-size: 11px;
+  color: var(--text-muted);
+  max-width: 220px;
+  line-height: 1.45;
+}
+
+@keyframes pulse-glow {
+  0% { transform: scale(1); opacity: 0.5; }
+  100% { transform: scale(1.03); opacity: 0.7; }
+}
+
+/* ─── Stream Cards Carousel ─── */
+.carousel-viewport {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.streams-track {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  gap: 24px;
+  transition: transform 0.38s cubic-bezier(0.25, 1, 0.5, 1);
+  transform: translateX(calc(-100% * var(--current-slide, 0) - 24px * var(--current-slide, 0)));
+}
+
+.stream-card {
+  width: 100%;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--bg-widget);
+  border: 1px solid var(--border-glow);
+  border-radius: 20px;
+  backdrop-filter: blur(48px) saturate(180%);
+  -webkit-backdrop-filter: blur(48px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: opacity 0.25s ease;
+  box-sizing: border-box;
+  -webkit-app-region: drag;
+}
+
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  min-height: 8px;
+}
+
+.carousel-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+  transition: all 0.2s var(--ease-smooth);
+}
+
+.carousel-dot:hover {
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.carousel-dot.active {
+  background: white;
+  transform: scale(1.3);
+}
+
+/* ─── Row 1: Album Art + Track Info + Controls ─── */
+.stream-header-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.artwork-container {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+  background: #252530;
+}
+
+.artwork {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.artwork-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent-gradient);
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: white;
+}
+
+.meta-info {
+  flex-grow: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.marquee-container {
+  overflow: hidden;
+  white-space: nowrap;
+  width: 100%;
+  position: relative;
+  display: block;
+}
+
+.marquee-wrapper {
+  display: inline-flex;
+  white-space: nowrap;
+  width: max-content;
+}
+
+.marquee-wrapper.should-animate {
+  animation: marquee-loop linear infinite;
+}
+
+.marquee-segment {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.marquee-spacer {
+  display: inline-block;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.track-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  display: inline-block;
+}
+
+.track-artist {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.3;
+  white-space: nowrap;
+  display: inline-block;
+}
+
+.device-name-text {
+  white-space: nowrap;
+  display: inline-block;
+}
+
+@keyframes marquee-loop {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.playback-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.btn-icon {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  transition: color 0.15s ease, transform 0.12s ease;
+}
+
+.btn-icon:hover {
+  color: var(--text-primary);
+}
+
+.btn-icon:active {
+  transform: scale(0.9);
+}
+
+.btn-prev, .btn-next {
+  width: 22px;
+  height: 22px;
+}
+
+.btn-prev .icon-svg, .btn-next .icon-svg {
+  width: 11px;
+  height: 11px;
+}
+
+.btn-play-pause {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  color: var(--text-primary);
+}
+
+.btn-play-pause:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+  transform: scale(1.05);
+}
+
+.btn-play-pause:active {
+  transform: scale(0.95);
+}
+
+.btn-play-pause .icon-svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+
+.icon-svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+/* ─── Row 3: Timeline ─── */
+.timeline-block {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.time-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--text-muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Row 4: Bottom bar (device info + volume slider) ─── */
+.card-bottom-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.volume-inline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-grow: 1;
+  max-width: 45%;
+  min-width: 80px;
+}
+
+.vol-icon {
+  width: 14px;
+  height: 14px;
+  fill: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.device-info-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  flex-grow: 1;
+  min-width: 0;
+  max-width: 45%;
+}
+
+.device-info-badge.clickable {
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.device-info-badge.clickable:hover {
+  color: var(--text-primary);
+}
+
+.device-name-container {
+  flex-grow: 1;
+}
+
+.device-count-compact-badge {
+  display: none;
+  align-items: center;
+  gap: 3.5px;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 1.5px 5.5px;
+  border-radius: 6px;
+  font-size: 8.5px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  border: 1px solid var(--border-light);
+  line-height: 1;
+  flex-shrink: 0;
+  margin-left: 2px;
+}
+
+.device-count-compact-badge svg {
+  width: 9.5px;
+  height: 9.5px;
+  fill: currentColor;
+}
+
+.device-info-badge .icon-svg {
+  width: 12px;
+  height: 12px;
+  fill: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.chevron-icon {
+  width: 12px !important;
+  height: 12px !important;
+  transition: transform 0.2s var(--ease-smooth);
+  fill: currentColor;
+}
+
+.chevron-icon.expanded {
+  transform: rotate(180deg);
+}
+
+.group-count {
+  background: rgba(168, 85, 247, 0.3);
+  color: rgba(255,255,255,0.7);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 8px;
+  font-weight: 600;
+}
+
+/* ─── Range Slider Base ─── */
+.slider-custom {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  outline: none;
+  cursor: pointer;
+}
+
+.slider-custom::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 4px;
+}
+
+.slider-custom::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: white;
+  margin-top: -4px;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.stream-card:hover .slider-custom::-webkit-slider-thumb,
+.slider-custom:hover::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+/* Timeline colored fill */
+.slider-timeline {
+  background: linear-gradient(to right, var(--theme-accent-start) 0%, var(--theme-accent-end) var(--timeline-val, 0%), rgba(255, 255, 255, 0.08) var(--timeline-val, 0%));
+}
+
+/* Volume colored fill */
+.slider-card-volume {
+  -webkit-appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 3px;
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+  flex-grow: 1;
+  background: linear-gradient(to right, var(--theme-accent-start) 0%, var(--theme-accent-end) var(--volume-val, 0%), rgba(255, 255, 255, 0.08) var(--volume-val, 0%));
+}
+
+.slider-card-volume::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 3px;
+}
+
+.slider-card-volume::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: white;
+  margin-top: -3.5px;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.volume-slider-row:hover .slider-card-volume::-webkit-slider-thumb {
+  opacity: 1;
+}
+
+/* ─── Speakers Expand Button ─── */
+.btn-speakers-expand {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 3px 8px 3px 5px;
+  color: var(--text-muted);
+  font-size: 9px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+  font-family: var(--font-family);
+}
+
+.btn-speakers-expand:hover {
+  background: rgba(255, 255, 255, 0.10);
+  color: var(--text-secondary);
+}
+
+/* ─── Speakers Panel (expanded per-device controls) ─── */
+.speakers-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.speaker-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.speaker-name {
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.speaker-vol-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.speaker-vol-wrap .icon-svg {
+  width: 12px;
+  height: 12px;
+  fill: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* ─── Mixer Page (Page 2) ─── */
+.mixer-card {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  background: var(--bg-widget);
+  border: 1px solid var(--border-glow);
+  border-radius: 20px;
+  backdrop-filter: blur(48px) saturate(180%);
+  -webkit-backdrop-filter: blur(48px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Ensure children sit above the backdrop image */
+.mixer-card > *:not(.card-bg-art) {
+  position: relative;
+  z-index: 1;
+}
+
+.mixer-header {
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--border-light);
+  padding-bottom: 6px;
+  flex-shrink: 0;
+}
+
+.back-button {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.15s ease;
+  font-family: var(--font-family);
+}
+
+.back-button:hover {
+  color: var(--text-primary);
+}
+
+.back-arrow {
+  font-size: 14px;
+}
+
+.mixer-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  flex-grow: 1;
+  overflow-y: auto;
+  align-content: start;
+}
+
+/* Custom Scrollbar for Mixer Grid */
+.mixer-list::-webkit-scrollbar { width: 4px; }
+.mixer-list::-webkit-scrollbar-track { background: transparent; }
+.mixer-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.10); border-radius: 2px; }
+.mixer-list::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.20); }
+
+/* Speaker Tile Grid Item */
+.mixer-tile {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  min-width: 0; /* Critical for grid layout sizing! */
+}
+
+.mixer-tile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.mixer-device-name-container {
+  overflow: hidden;
+  white-space: nowrap;
+  flex-grow: 1;
+  position: relative;
+  max-width: calc(100% - 20px);
+}
+
+.mixer-device-name {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  display: inline-block;
+  transform: translateX(0);
+}
+
+/* Auto-scroll animation for long speaker names */
+.mixer-device-name.should-scroll {
+  animation: marquee-scroll 6s linear infinite alternate;
+}
+
+@keyframes marquee-scroll {
+  0%, 15% { transform: translateX(0); }
+  85%, 100% { transform: translateX(var(--scroll-dist)); }
+}
+
+.volume-container {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.volume-slider-block {
+  flex-grow: 1;
+}
+
+.volume-percentage {
+  font-size: 9px;
+  color: var(--text-secondary);
+  min-width: 22px;
+  text-align: right;
+  font-weight: 500;
+}
+
+.slider-volume {
+  background: linear-gradient(to right, var(--theme-accent-start) 0%, var(--theme-accent-end) var(--volume-val, 50%), rgba(255, 255, 255, 0.08) var(--volume-val, 50%));
+}
+
+.btn-mixer-toggle {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border-light);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.btn-mixer-toggle:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Stage 2 & 3: Hide metadata at small widths to prevent crowding */
+@media (max-width: 339px) {
+  /* Hide artist to save vertical space */
+  .track-artist-container {
+    display: none !important;
+  }
+  
+  /* Hide device badge text, leaving only the cast icon */
+  .device-name-container {
+    display: none !important;
+  }
+  
+  .device-info-badge {
+    max-width: fit-content;
+    padding-right: 4px;
+    flex-shrink: 0; /* Safeguard the Cast icon against flexbox squeezing */
+    flex-grow: 0 !important; /* Let the volume slider grow and occupy the rest of the bar */
+  }
+
+  .device-count-compact-badge {
+    display: inline-flex !important;
+  }
+
+  /* Stretch the inline volume slider to fill all empty space when text is hidden */
+  .volume-inline {
+    max-width: none !important;
+    flex-grow: 1;
+  }
+}
+
+@media (max-width: 299px) {
+  /* Hide all track metadata text (Title + Artist) */
+  .meta-info {
+    display: none !important;
+  }
+  
+  /* Spread elements to the edges for balanced borders */
+  .stream-header-row {
+    justify-content: space-between !important;
+  }
+  
+  /* Adjust gaps and padding to be even tighter */
+  .stream-card {
+    padding: 8px 10px;
+    gap: 4px;
+  }
+}

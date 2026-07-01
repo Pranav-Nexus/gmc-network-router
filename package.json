@@ -1,0 +1,21 @@
+{
+  "name": "gmc-network-router",
+  "version": "1.0.0",
+  "description": "Native Windows Global Media Controls Network Router Widget",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron ."
+  },
+  "dependencies": {
+    "castv2": "^0.1.10",
+    "multicast-dns": "^7.2.4"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0"
+  },
+  "allowScripts": {
+    "electron@31.7.7": true,
+    "protobufjs@6.11.6": true
+  }
+}
