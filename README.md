@@ -85,3 +85,7 @@ node scratch/verify-cast.js
 ## License
 
 This project is licensed under the MIT License. See the `LICENSE` file for details.
+
+---
+
+Built by **[Pranav H](https://pranav-nexus.github.io/)** — [Portfolio](https://pranav-nexus.github.io/)
